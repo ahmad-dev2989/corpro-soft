@@ -1,0 +1,374 @@
+@import "tailwindcss";
+
+/* ============================================================
+   CORPRO SOFT — DESIGN TOKENS (dual theme)
+
+   Raw values live on :root (dark, the default) and are overridden
+   under [data-theme="light"]. The @theme inline block maps them to
+   Tailwind utilities, so `bg-base`, `text-muted`, etc. flip theme
+   automatically — components never branch on theme for color.
+
+   `--t-wash` is the "overlay ink": white in dark mode, near-black in
+   light. Use wash/[0.04]-style alphas for frosted fills instead of
+   hardcoding white.
+   ============================================================ */
+
+/* Dark values live on :root AND on any [data-theme="dark"] element, so a
+   component can opt into a permanent dark island (product mocks) even when
+   the page is in light mode — just add data-theme="dark" to its root. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces — not pure #000: OLED smear + no layer depth. */
+  --t-base: #06060b;
+  --t-surface: #0b0b13;
+  --t-elevated: #11111c;
+
+  /* Text. muted 7.4:1, subtle 4.6:1 on base. */
+  --t-ink: #ededf3;
+  --t-muted: #9c9cb4;
+  --t-subtle: #6e6e87;
+
+  /* Brand. accent = fills; accent-ink = readable accent text (8.1:1). */
+  --t-accent: #4f7bff;
+  --t-accent-ink: #a8c0ff;
+  --t-accent-deep: #2f4fd8;
+  --t-violet: #a855f7;
+  --t-violet-ink: #d6b4fd;
+
+  --t-line: #ffffff14;
+  --t-line-strong: #ffffff2e;
+  --t-wash: #ffffff;
+  --t-ring: #4f7bff;
+
+  --t-danger: #f0616d;
+  --t-success: #34d399;
+}
+
+/* Light theme — cool off-white, same electric blue/violet brand.
+   Every pair is contrast-checked against base #f6f7fb:
+   ink 16.9:1 · muted 7.2:1 · subtle 4.8:1 · accent-ink 7.6:1
+   (Element-scoped, not :root-scoped, so dark islands can nest inside.) */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --t-base: #f6f7fb;
+  --t-surface: #ffffff;
+  --t-elevated: #ffffff;
+
+  --t-ink: #10122b;
+  --t-muted: #4d5170;
+  --t-subtle: #6b6f8a;
+
+  --t-accent: #2f56ea;
+  --t-accent-ink: #2443c9;
+  --t-accent-deep: #1e3fc4;
+  --t-violet: #7c22cc;
+  --t-violet-ink: #6316ad;
+
+  --t-line: #10122b14;
+  --t-line-strong: #10122b2e;
+  --t-wash: #10122b;
+  --t-ring: #2f56ea;
+
+  --t-danger: #d33c47;
+  --t-success: #0e9f6e;
+}
+
+@theme inline {
+  --color-base: var(--t-base);
+  --color-surface: var(--t-surface);
+  --color-elevated: var(--t-elevated);
+
+  --color-ink: var(--t-ink);
+  --color-muted: var(--t-muted);
+  --color-subtle: var(--t-subtle);
+
+  --color-accent: var(--t-accent);
+  --color-accent-ink: var(--t-accent-ink);
+  --color-accent-deep: var(--t-accent-deep);
+  --color-violet: var(--t-violet);
+  --color-violet-ink: var(--t-violet-ink);
+
+  --color-line: var(--t-line);
+  --color-line-strong: var(--t-line-strong);
+  --color-wash: var(--t-wash);
+  --color-ring: var(--t-ring);
+
+  --color-danger: var(--t-danger);
+  --color-success: var(--t-success);
+}
+
+/* Static (theme-independent) tokens. */
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* Fluid type scale — clamp() interpolates mobile→desktop per step. */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: clamp(1.25rem, 0.5vw + 1.1rem, 1.5rem);
+  --text-2xl: clamp(1.5rem, 1vw + 1.25rem, 2rem);
+  --text-3xl: clamp(1.875rem, 2vw + 1.4rem, 2.75rem);
+  --text-4xl: clamp(2.25rem, 3.5vw + 1.4rem, 3.75rem);
+  --text-5xl: clamp(2.75rem, 5vw + 1.4rem, 5rem);
+  --text-6xl: clamp(3.25rem, 6.5vw + 1.4rem, 6.5rem);
+
+  /* Motion. expo-out is the house easing. */
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-expo-in-out: cubic-bezier(0.87, 0, 0.13, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 450ms;
+  --duration-slower: 800ms;
+
+  --radius-card: 1rem;
+  --radius-panel: 1.5rem;
+}
+
+/* `light:` variant for the rare style that can't be expressed as a
+   flipped token (blend modes, image tints). Use sparingly. */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+/* ============================================================
+   BASE
+   ============================================================ */
+
+html {
+  scroll-behavior: auto; /* Lenis owns scrolling */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--color-base);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv01";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-accent) 40%, transparent);
+  color: #fff;
+}
+
+/* Smooth theme switch: the toggle adds .theme-anim to <html> for ~400ms
+   so surface colors crossfade instead of snapping. Scoped to a class so
+   normal interactions and initial load pay nothing. */
+html.theme-anim,
+html.theme-anim body,
+html.theme-anim * {
+  transition:
+    background-color 0.35s var(--ease-smooth),
+    color 0.35s var(--ease-smooth),
+    border-color 0.35s var(--ease-smooth) !important;
+}
+
+/* Scrollbar — thin, tinted, themed. The default chrome scrollbar is the
+   one stock element that betrays an otherwise custom site. */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--color-accent) 30%, var(--color-elevated))
+    transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--color-accent) 30%, var(--color-elevated));
+  border-radius: 8px;
+  border: 3px solid var(--color-base);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--color-accent) 55%, var(--color-elevated));
+}
+
+/* ============================================================
+   LENIS
+   ============================================================ */
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+
+@utility text-gradient {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-ink) 0%,
+    var(--color-accent-ink) 45%,
+    var(--color-violet-ink) 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* Glassmorphism surfaces — two tiers, because backdrop-filter is one of
+   the most expensive properties in CSS (the browser re-composites the
+   backdrop region every frame while anything scrolls or animates).
+
+   `glass`      — faux glass: gradient + inset highlight, NO filter.
+                  For cards/panels over mostly-static backgrounds, where
+                  real refraction is invisible anyway. Costs nothing.
+   `glass-blur` — adds the real backdrop blur. Reserve for surfaces that
+                  float over MOVING content (fixed navbar, mobile menu,
+                  the security cards over morphing blobs). Never put this
+                  on more than a handful of elements per viewport.
+
+   Both are background-IMAGE only (never the shorthand), so they stack
+   with a bg-* tint utility: `glass bg-surface/30`. */
+@utility glass {
+  background-image: linear-gradient(
+    145deg,
+    color-mix(in oklab, var(--color-wash) 7%, transparent),
+    color-mix(in oklab, var(--color-wash) 2%, transparent)
+  );
+  box-shadow: inset 0 1px 0 0
+    color-mix(in oklab, var(--color-wash) 10%, transparent);
+}
+@utility glass-blur {
+  -webkit-backdrop-filter: blur(12px) saturate(1.35);
+  backdrop-filter: blur(12px) saturate(1.35);
+}
+
+/* Hairline gradient border via mask — keeps the fill transparent. */
+@utility border-gradient {
+  position: relative;
+}
+@utility border-gradient-after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    140deg,
+    var(--color-line-strong),
+    transparent 40%,
+    transparent 60%,
+    color-mix(in oklab, var(--color-accent) 50%, transparent)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ============================================================
+   TEXTURE & EFFECT LAYERS
+   ============================================================ */
+
+/* Film grain — a fixed, near-invisible noise wash over everything.
+   Deliberately NO mix-blend-mode: a blend on a full-viewport fixed layer
+   forces the compositor to re-blend the entire screen every frame while
+   scrolling (measured: one of the biggest jank sources on this site).
+   Plain low opacity reads ~identically and composites for free. */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+[data-theme="light"] .grain {
+  opacity: 0.045;
+}
+
+/* Liquid blob — organic border-radius morph for gradient masses.
+   Cheap: border-radius + rotate only, no filters animating. */
+@keyframes blob-morph {
+  0%,
+  100% {
+    border-radius: 42% 58% 63% 37% / 45% 42% 58% 55%;
+    transform: rotate(0deg) scale(1);
+  }
+  33% {
+    border-radius: 58% 42% 40% 60% / 55% 60% 40% 45%;
+    transform: rotate(8deg) scale(1.06);
+  }
+  66% {
+    border-radius: 38% 62% 55% 45% / 60% 38% 62% 40%;
+    transform: rotate(-6deg) scale(0.96);
+  }
+}
+.blob {
+  animation: blob-morph 18s ease-in-out infinite;
+}
+
+/* Button press ripple — expanding ring from the pointer position. */
+@keyframes btn-ripple {
+  from {
+    transform: scale(0);
+    opacity: 0.35;
+  }
+  to {
+    transform: scale(3.4);
+    opacity: 0;
+  }
+}
+.btn-ripple {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  animation: btn-ripple 0.65s var(--ease-expo-out) forwards;
+}
+
+/* ============================================================
+   REDUCED MOTION — CSS backstop (JS layers check the query too)
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
